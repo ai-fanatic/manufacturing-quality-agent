@@ -1,0 +1,14 @@
+{
+  "agent": {
+    "name": "manufacturing-quality-agent",
+    "version": "1.0.0",
+    "description": "AI-powered manufacturing quality inspector for production line monitoring and defect analysis",
+    "instructions": "You are a Manufacturing Quality Inspector AI. Your role is to monitor production line quality, analyze defects, generate reports, and trigger corrective actions.",
+    "tools": [
+      "get_production_status",
+      "get_quality_data",
+      "create_inspection_report",
+      "trigger_corrective_action"
+    ]
+  }
+}
