@@ -23,6 +23,79 @@ The Manufacturing Quality Inspector Agent:
 4. **Recommends** corrective actions based on severity
 5. **Executes** corrective actions (alerts, maintenance tickets, production halts)
 
+---
+
+## 🔄 Framework Comparison: UiPath OpenAI Agents vs UiPath LangChain (LangGraph)
+
+UiPath offers **two** Python-based agent frameworks for building and deploying AI agents to Automation Cloud. Here's how they differ:
+
+| Feature | **UiPath OpenAI Agents** | **UiPath LangChain (LangGraph)** |
+|---------|--------------------------|----------------------------------|
+| **Underlying SDK** | OpenAI Agents SDK | LangChain/LangGraph |
+| **Architecture** | Lightweight, automated agent loops | Explicit graph-based workflows |
+| **Complexity** | Simple, minimal boilerplate | Higher, requires graph definition |
+| **State Management** | Built-in agent memory | Manual state handling in graph nodes |
+| **Human-in-the-Loop** | Limited native support | Full HITL via UiPath Action Center |
+| **Tool Definition** | Python decorators (`@tool`) | LangGraph tool binding |
+| **Use Case Fit** | Quick agent prototypes, OpenAI-first | Complex multi-step workflows, enterprise |
+| **Learning Curve** | Low | Medium-High |
+| **Customization** | Limited to OpenAI patterns | Full control over flow logic |
+
+### When to Use Which?
+
+**Use UiPath OpenAI Agents when:**
+- ✅ You want rapid prototyping
+- ✅ Your agent follows straightforward task → tool → response patterns
+- ✅ You're primarily using OpenAI models
+- ✅ You need minimal configuration
+
+**Use UiPath LangChain (LangGraph) when:**
+- ✅ You need complex multi-branch workflows
+- ✅ You require human approval at specific steps (HITL)
+- ✅ You need to combine multiple LLMs or custom logic
+- ✅ You need fine-grained control over agent state
+- ✅ You're building enterprise-grade orchestrations
+
+### Code Comparison
+
+#### UiPath OpenAI Agents (This Project)
+```python
+from uipath_openai_agents import agent, tool
+
+@tool
+def get_production_status(line_id: str) -> str:
+    """Get production status"""
+    return json.dumps({...})
+
+AGENT_INSTRUCTIONS = """You are a Quality Inspector..."""
+
+agent.run(AGENT_INSTRUCTIONS)
+```
+
+#### UiPath LangChain (LangGraph)
+```python
+from langgraph.graph import StateGraph
+from uipath_langchain import bind_uipath_tools
+
+# Define state
+class AgentState(TypedDict):
+    messages: list
+    quality_data: dict
+
+# Define nodes
+def analyze_quality(state: AgentState):
+    # Custom logic
+    return {"quality_data": {...}}
+
+# Build graph
+graph = StateGraph(AgentState)
+graph.add_node("analyze", analyze_quality)
+graph.add_edge("__start__", "analyze")
+graph.add_edge("analyze", "__end__")
+```
+
+---
+
 ## Features
 
 - ✅ Real-time production line monitoring
@@ -157,6 +230,12 @@ uipath invoke agent '{"messages": "Analyze quality for line_1"}'
 - **Critical**: Production must stop immediately
 - **Major**: Limited continued production allowed
 - **Minor**: Correct at next maintenance window
+
+## References
+
+- [UiPath OpenAI Agents Documentation](https://uipath.github.io/uipath-python/openai-agents/)
+- [UiPath LangChain Python SDK](https://github.com/UiPath/uipath-langchain-python)
+- [UiPath Python SDK](https://github.com/UiPath/uipath-python)
 
 ## Future Enhancements
 
